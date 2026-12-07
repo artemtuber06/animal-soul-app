@@ -1,0 +1,99 @@
+﻿<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ANIMAL SOUL — 3D</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        background: #0d0b14;
+        color: #fff;
+        font-family: system-ui, -apple-system, sans-serif;
+        overflow: hidden;
+      }
+      #scene { width: 100vw; height: 100vh; display: block; }
+      .hud {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 16px;
+      }
+      .top-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        background: rgba(20, 16, 32, 0.75);
+        backdrop-filter: blur(8px);
+        padding: 10px 14px;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 165, 50, 0.35);
+      }
+      .badge { font-weight: 700; color: #ffb347; font-size: 14px; }
+      .sub { font-size: 12px; color: #cfc9e0; word-break: break-all; }
+      .bottom-panel {
+        pointer-events: auto;
+        background: rgba(20, 16, 32, 0.85);
+        backdrop-filter: blur(10px);
+        padding: 12px 14px;
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .actions { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+      button {
+        background: linear-gradient(135deg, #ff7b00, #ff3d00);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        padding: 9px 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button.secondary {
+        background: rgba(255, 255, 255, 0.12);
+      }
+      #qr-canvas {
+        width: 78px;
+        height: 78px;
+        border-radius: 10px;
+        background: #fff;
+        padding: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+
+    <div class="hud">
+      <div class="top-bar">
+        <div>
+          <div class="badge" id="card-title">ANIMAL SOUL #001</div>
+          <div class="sub" id="card-id">ID: AS-CRO-001-0001</div>
+        </div>
+        <div class="sub" id="user-name">Гість</div>
+      </div>
+
+      <div class="bottom-panel">
+        <div class="actions">
+          <div class="sub" id="card-link">Посилання готується...</div>
+          <div style="display:flex; gap:8px;">
+            <button id="flip-btn">Перевернути</button>
+            <button class="secondary" id="copy-btn">Копіювати лінк</button>
+          </div>
+        </div>
+        <canvas id="qr-canvas"></canvas>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
