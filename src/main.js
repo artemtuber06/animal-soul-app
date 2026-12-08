@@ -14,6 +14,8 @@ const tg = window.Telegram?.WebApp;
 if (tg) {
   tg.ready();
   tg.expand();
+  // щоб свайп пальцем не тягнув і не закривав застосунок на iPhone
+  if (tg.isVersionAtLeast?.("7.7")) tg.disableVerticalSwipes();
 }
 
 const tgUser = tg?.initDataUnsafe?.user || null;
@@ -565,22 +567,18 @@ modeBtns.forEach((btn) => {
   });
 });
 
-let lastTouchEnd = 0;
-document.addEventListener(
-  "touchend",
-  (event) => {
-    const now = Date.now();
-    if (now - lastTouchEnd <= 300) {
-      event.preventDefault();
-    }
-    lastTouchEnd = now;
-  },
-  { passive: false }
-);
+// Масштабуємо крокодила під вільне місце на екрані
+const crocoStage = document.getElementById("crocoStage");
 
-document.addEventListener("dblclick", (event) => {
-  event.preventDefault();
-});
+function fitCroco() {
+  if (!crocoStage.clientHeight || predatorHead.classList.contains("jaw-shut")) return;
+  const scale = Math.min(1.15, crocoStage.clientHeight / (predatorHead.offsetHeight + 8),
+    crocoStage.clientWidth / (predatorHead.offsetWidth * 1.04));
+  predatorHead.style.setProperty("--fit", scale.toFixed(3));
+}
+
+new ResizeObserver(fitCroco).observe(crocoStage);
+new ResizeObserver(fitCroco).observe(predatorHead);
 
 newRoundBtn?.addEventListener("click", resetRound);
 

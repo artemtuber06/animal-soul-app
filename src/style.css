@@ -1200,3 +1200,104 @@ body {
   box-shadow: 0 5px 0 #0d2403, 0 0 16px rgba(255, 130, 0, 0.6);
 }
 .predator-head.jaw-shut .lower-chin { transform: translateY(-5px); }
+
+/* ================================================================
+   ЕКРАН БЕЗ ПРОКРУЧУВАННЯ: меню завжди внизу
+   ================================================================ */
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+body {
+  position: fixed;
+  inset: 0;
+  min-height: 0;
+  padding: 0;
+  touch-action: manipulation;
+}
+.app {
+  height: var(--tg-viewport-stable-height, 100dvh);
+  min-height: 0;
+  gap: 6px;
+  padding: 6px 8px calc(6px + max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)));
+}
+.top-brand, .bottom-nav { flex: none; }
+.brand-title { font-size: 1.15rem; }
+.brand-sub { display: none; }
+.app:has(#panelCroco.active) .top-brand { display: none; }
+
+.tab-panel.active { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.bottom-nav { padding: 5px; }
+
+/* --- Крокогейм --- */
+.game-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+}
+.game-title { font-size: 1.15rem; }
+.hint { margin: 0; padding: 3px 6px; font-size: 0.78rem; }
+
+.mode-bar { flex-direction: row; align-items: center; margin: 0; padding: 5px 8px; }
+.mode-btns { flex: 1; }
+.mode-btn { padding: 5px 0; }
+
+.stats-row { grid-template-columns: repeat(4, 1fr); gap: 5px; margin: 0; }
+.stat-box { flex-direction: column; justify-content: center; gap: 0; padding: 3px 2px; border-radius: 10px; }
+.stat-label { font-size: 0.68rem; }
+.stat-val { font-size: 1.05rem; line-height: 1.2; }
+
+.croco-arena {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+}
+.croco-banner { padding: 3px 10px; margin: 0; }
+.croco-name { font-size: 0.8rem; }
+.status-text { flex: none; height: 34px; min-height: 0; margin: 0; font-size: 0.8rem; line-height: 1.2; }
+
+.croco-stage { flex: 1; min-height: 0; position: relative; z-index: 2; }
+.predator-head {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(100%, 364px);
+  margin: 0;
+  /* висота відкритої пащі стала, тому при укусі нічого не стрибає */
+  transform: translate(-50%, -50%) scale(var(--fit, 1));
+}
+.btn-new-round { flex: none; margin: 0; padding: 10px; box-shadow: 0 4px 0 #9a3412; }
+
+@media (max-height: 640px) {
+  .hint, .croco-banner { display: none; }
+}
+
+/* --- Рейтинг: гортається тільки список --- */
+.rating-card { flex: 1; min-height: 0; gap: 8px; padding: 10px; }
+.rating-header, .period-bar, .player-box, .support-box { flex: none; }
+.rating-heading { font-size: 1.05rem; }
+.player-box { padding: 8px 12px; gap: 3px; }
+/* коли нік уже закріплено, форма не потрібна */
+.nick-form:has(.nick-input:disabled) { display: none; }
+
+.leaderboard-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.leaderboard-row, .leaderboard-empty { flex: none; }
+
+.support-box { display: block; padding: 9px 12px; }
+.support-title { cursor: pointer; font-size: 0.86rem; }
+.support-box > * + * { margin-top: 8px; }
+.support-textarea { font-size: 16px; }   /* менший шрифт змушує iPhone наближати екран */
+.nick-input { font-size: 16px; }
+/* відкрита форма займає місце списку, щоб клавіатура її не закривала */
+.rating-card:has(.support-box[open]) .leaderboard-list { display: none; }
+
+/* --- Зірка --- */
+.zirka-card { min-height: 0; overflow-y: auto; }
