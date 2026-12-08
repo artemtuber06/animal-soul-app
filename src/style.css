@@ -200,13 +200,13 @@ body {
 }
 
 .stat-label {
-  font-size: 0.82rem;
+  font-size: 0.41rem;
   color: var(--text-muted);
 }
 
 .stat-val {
-  font-size: 1.28rem;
-  font-weight: 900;
+  font-size: 0.64rem;
+  font-weight: 450;
 }
 
 /* Арена */
