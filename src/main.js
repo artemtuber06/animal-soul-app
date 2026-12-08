@@ -1,5 +1,14 @@
-﻿import * as THREE from 'three';
-import QRCode from 'qrcode';
+﻿import "./style.css";
+
+const RECORD_KEY = "crocogame_predator_record_v3";
+const SOUND_KEY = "crocogame_sound_enabled_v1";
+const WINS_KEY = "crocogame_wins_v1";
+const LOSSES_KEY = "crocogame_losses_v1";
+const NICK_PREFIX = "crocogame_nick_v1_";
+const LB_LOCAL_KEY = "crocogame_local_leaderboard_v1";
+const ZIRKA_URL = "https://praiz.com.ua/u/crypto_soul";
+
+const API_BASE_URL = (import.meta.env.VITE_API_URL || "").trim().replace(/\/+$/, "");
 
 const tg = window.Telegram?.WebApp;
 if (tg) {
@@ -7,148 +16,576 @@ if (tg) {
   tg.expand();
 }
 
-const tgUser = tg?.initDataUnsafe?.user;
-if (tgUser?.first_name) {
-  document.getElementById('user-name').textContent = tgUser.first_name;
+const tgUser = tg?.initDataUnsafe?.user || null;
+const tgId = tgUser?.id ? String(tgUser.id) : "guest_local";
+const tgUsername = tgUser?.username ? String(tgUser.username) : "";
+
+const crocoArena = document.getElementById("crocoArena");
+const predatorHead = document.getElementById("predatorHead");
+const topRow = document.getElementById("topRow");
+const bottomRow = document.getElementById("bottomRow");
+const scoreVal = document.getElementById("scoreVal");
+const leftVal = document.getElementById("leftVal");
+const winsVal = document.getElementById("winsVal");
+const lossesVal = document.getElementById("lossesVal");
+const recordBadge = document.getElementById("recordBadge");
+const statusText = document.getElementById("statusText");
+const newRoundBtn = document.getElementById("newRoundBtn");
+const soundToggleBtn = document.getElementById("soundToggleBtn");
+const modeBtns = document.querySelectorAll(".mode-btn");
+const navItems = document.querySelectorAll(".nav-item");
+const panelCroco = document.getElementById("panelCroco");
+const panelRating = document.getElementById("panelRating");
+const panelZirka = document.getElementById("panelZirka");
+const copyZirkaBtn = document.getElementById("copyZirkaBtn");
+
+const playerTgIdText = document.getElementById("playerTgIdText");
+const playerNickText = document.getElementById("playerNickText");
+const nickInput = document.getElementById("nickInput");
+const saveNickBtn = document.getElementById("saveNickBtn");
+const nickStatusNote = document.getElementById("nickStatusNote");
+const leaderboardList = document.getElementById("leaderboardList");
+const refreshRatingBtn = document.getElementById("refreshRatingBtn");
+const periodBtns = document.querySelectorAll(".period-btn");
+const supportMessageInput = document.getElementById("supportMessageInput");
+const sendSupportBtn = document.getElementById("sendSupportBtn");
+const supportFeedback = document.getElementById("supportFeedback");
+
+const nickModal = document.getElementById("nickModal");
+const goEnterNickBtn = document.getElementById("goEnterNickBtn");
+const closeNickModalBtn = document.getElementById("closeNickModalBtn");
+
+let totalTeeth = 10;
+let trapIndex = 0;
+let score = 0;
+let clicked = new Set();
+let gameOver = false;
+let attemptRecorded = false;
+let record = Number(localStorage.getItem(RECORD_KEY) || 0);
+let wins = Number(localStorage.getItem(WINS_KEY) || 0);
+let losses = Number(localStorage.getItem(LOSSES_KEY) || 0);
+let soundEnabled = localStorage.getItem(SOUND_KEY) !== "0";
+let ratingPeriod = "all";
+let audioCtx = null;
+
+function getNickStorageKey() {
+  return `${NICK_PREFIX}${tgId}`;
 }
 
-const params = new URLSearchParams(window.location.search);
-const rawStart = params.get('startapp') || tg?.initDataUnsafe?.start_param || '';
-const cardId =
-  params.get('card') ||
-  (rawStart.startsWith('card_') ? rawStart.replace('card_', '') : 'AS-CRO-001-0001');
+function getSavedNick() {
+  const saved = localStorage.getItem(getNickStorageKey());
+  if (saved && saved.trim()) return saved.trim();
+  return "";
+}
 
-const BOT_USERNAME = 'YourAnimalSoulBot';
-const APP_SHORT_NAME = 'soul';
-const deepLink = `https://t.me/${BOT_USERNAME}/${APP_SHORT_NAME}?startapp=card_${cardId}`;
+let playerNick = getSavedNick();
 
-document.getElementById('card-id').textContent = `ID: ${cardId}`;
-document.getElementById('card-link').textContent = deepLink;
+function openNickModalIfMissing() {
+  if (!playerNick && nickModal) {
+    nickModal.classList.add("open");
+    nickModal.setAttribute("aria-hidden", "false");
+  }
+}
 
-QRCode.toCanvas(document.getElementById('qr-canvas'), deepLink, { width: 78, margin: 1 });
+function closeNickModal() {
+  if (nickModal) {
+    nickModal.classList.remove("open");
+    nickModal.setAttribute("aria-hidden", "true");
+  }
+}
 
-document.getElementById('copy-btn').addEventListener('click', async () => {
+function syncAttemptStats() {
+  if (winsVal) winsVal.textContent = String(wins);
+  if (lossesVal) lossesVal.textContent = String(losses);
+}
+
+function recordAttempt(outcome) {
+  if (attemptRecorded) return;
+  attemptRecorded = true;
+
+  if (outcome === "win") {
+    wins += 1;
+    localStorage.setItem(WINS_KEY, String(wins));
+  } else if (outcome === "loss") {
+    losses += 1;
+    localStorage.setItem(LOSSES_KEY, String(losses));
+  }
+  syncAttemptStats();
+  pushPlayerStats();
+}
+
+function getAudioContext() {
+  if (!soundEnabled) return null;
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return null;
+  if (!audioCtx) {
+    audioCtx = new AudioContextClass();
+  }
+  if (audioCtx.state === "suspended") {
+    audioCtx.resume().catch(() => {});
+  }
+  return audioCtx;
+}
+
+function playSound(kind) {
+  const ctx = getAudioContext();
+  if (!ctx) return;
+
+  const now = ctx.currentTime;
+
+  if (kind === "safe") {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.exponentialRampToValueAtTime(780, now + 0.09);
+    gain.gain.setValueAtTime(0.09, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.11);
+  } else if (kind === "bite") {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(230, now);
+    osc.frequency.exponentialRampToValueAtTime(56, now + 0.25);
+    gain.gain.setValueAtTime(0.16, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.27);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.28);
+  } else if (kind === "win") {
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const start = now + idx * 0.07;
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.09, start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.16);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.17);
+    });
+  }
+}
+
+function syncSoundButton() {
+  if (!soundToggleBtn) return;
+  soundToggleBtn.classList.toggle("active", soundEnabled);
+  soundToggleBtn.textContent = soundEnabled ? "🔊 Звук" : "🔇 Тиша";
+}
+
+function syncRecord(val) {
+  if (val > record) {
+    record = val;
+    localStorage.setItem(RECORD_KEY, String(record));
+  }
+  recordBadge.textContent = `Рекорд: ${record}`;
+}
+
+function buildFang(index) {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "fang";
+  btn.textContent = String(index + 1);
+
+  if (clicked.has(index)) {
+    btn.disabled = true;
+    if (index === trapIndex) {
+      btn.classList.add("trap");
+      btn.textContent = "💥";
+    } else {
+      btn.classList.add("safe");
+      btn.textContent = "✓";
+    }
+  } else if (gameOver) {
+    btn.disabled = true;
+    if (index === trapIndex) {
+      btn.classList.add("trap");
+      btn.textContent = "💥";
+    }
+  }
+
+  btn.addEventListener("click", () => onFangClick(index));
+  return btn;
+}
+
+function renderFangs() {
+  const half = Math.ceil(totalTeeth / 2);
+  const bottomCount = totalTeeth - half;
+  predatorHead.classList.toggle("dense-teeth", totalTeeth >= 20);
+  topRow.style.gridTemplateColumns = `repeat(${half}, 1fr)`;
+  bottomRow.style.gridTemplateColumns = `repeat(${bottomCount}, 1fr)`;
+
+  topRow.innerHTML = "";
+  bottomRow.innerHTML = "";
+
+  for (let i = 0; i < half; i++) topRow.appendChild(buildFang(i));
+  for (let i = half; i < totalTeeth; i++) bottomRow.appendChild(buildFang(i));
+}
+
+function onFangClick(index) {
+  if (gameOver || clicked.has(index)) return;
+  clicked.add(index);
+
+  if (index === trapIndex) {
+    gameOver = true;
+    recordAttempt("loss");
+    predatorHead.classList.add("jaw-shut");
+    crocoArena.classList.remove("bite-shake");
+    void crocoArena.offsetWidth;
+    crocoArena.classList.add("bite-shake");
+    playSound("bite");
+    statusText.textContent = `ХРУСЬ! Крокодил клацнув на зубі #${index + 1}. Рахунок: ${score}.`;
+    renderFangs();
+    return;
+  }
+
+  score += 1;
+  syncRecord(score);
+  const left = Math.max(0, totalTeeth - 1 - clicked.size);
+  scoreVal.textContent = String(score);
+  leftVal.textContent = String(left);
+
+  if (left === 0) {
+    gameOver = true;
+    recordAttempt("win");
+    playSound("win");
+    statusText.textContent = `Перемога! Усі ${totalTeeth - 1} безпечних зубів натиснуто!`;
+  } else {
+    playSound("safe");
+    statusText.textContent = `Зуб #${index + 1} безпечний! Лишилось: ${left}.`;
+  }
+
+  renderFangs();
+}
+
+function resetRound() {
+  trapIndex = Math.floor(Math.random() * totalTeeth);
+  score = 0;
+  clicked = new Set();
+  gameOver = false;
+  attemptRecorded = false;
+
+  predatorHead.classList.remove("jaw-shut");
+  crocoArena.classList.remove("bite-shake");
+
+  scoreVal.textContent = "0";
+  leftVal.textContent = String(totalTeeth - 1);
+  statusText.textContent = "Натисни будь-який зуб у пащі!";
+  syncRecord(0);
+  syncAttemptStats();
+  renderFangs();
+}
+
+function syncProfileUi() {
+  if (playerTgIdText) {
+    playerTgIdText.textContent = tgId === "guest_local" ? "Гість (локально)" : tgId;
+  }
+
+  if (playerNick) {
+    if (playerNickText) playerNickText.textContent = playerNick;
+    if (nickInput) {
+      nickInput.value = playerNick;
+      nickInput.disabled = true;
+    }
+    if (saveNickBtn) saveNickBtn.disabled = true;
+    if (nickStatusNote) {
+      nickStatusNote.textContent =
+        "Нік закріплено за цим акаунтом. Щоб змінити нік — напиши у зворотний зв'язок адміну.";
+    }
+  } else {
+    if (playerNickText) playerNickText.textContent = "Не задано";
+    if (nickInput) {
+      nickInput.value = "";
+      nickInput.disabled = false;
+    }
+    if (saveNickBtn) saveNickBtn.disabled = false;
+    if (nickStatusNote) {
+      nickStatusNote.textContent =
+        "У тебе немає ніка в профілі — введи його вручну (можна як у Зірці). Після збереження змінити зможе лише адмін.";
+    }
+  }
+}
+
+function loadLocalLeaderboard() {
   try {
-    await navigator.clipboard.writeText(deepLink);
-    tg?.showPopup?.({ title: 'Скопійовано', message: 'Посилання на картку скопійовано!' });
+    const raw = localStorage.getItem(LB_LOCAL_KEY);
+    return raw ? JSON.parse(raw) : [];
   } catch {
-    alert(deepLink);
+    return [];
   }
-});
-
-const canvas = document.getElementById('scene');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
-camera.position.z = 5.2;
-
-scene.add(new THREE.AmbientLight(0xffffff, 1.1));
-const keyLight = new THREE.DirectionalLight(0xffb347, 2.2);
-keyLight.position.set(2.5, 3, 4);
-scene.add(keyLight);
-
-const rimLight = new THREE.DirectionalLight(0x5ec8ff, 1.2);
-rimLight.position.set(-3, -2, 2);
-scene.add(rimLight);
-
-const cardGroup = new THREE.Group();
-scene.add(cardGroup);
-
-const texLoader = new THREE.TextureLoader();
-const frontTex = texLoader.load('/card.jpg');
-frontTex.colorSpace = THREE.SRGBColorSpace;
-
-const bodyGeo = new THREE.BoxGeometry(2.4, 3.3, 0.12);
-const frameMat = new THREE.MeshStandardMaterial({
-  color: 0xff8c1a,
-  metalness: 0.65,
-  roughness: 0.28,
-});
-cardGroup.add(new THREE.Mesh(bodyGeo, frameMat));
-
-const frontPlane = new THREE.Mesh(
-  new THREE.PlaneGeometry(2.2, 3.08),
-  new THREE.MeshStandardMaterial({ map: frontTex, roughness: 0.35 })
-);
-frontPlane.position.z = 0.065;
-cardGroup.add(frontPlane);
-
-const backCanvas = document.createElement('canvas');
-backCanvas.width = 512;
-backCanvas.height = 716;
-const ctx = backCanvas.getContext('2d');
-ctx.fillStyle = '#161124';
-ctx.fillRect(0, 0, 512, 716);
-ctx.strokeStyle = '#ff9d2e';
-ctx.lineWidth = 10;
-ctx.strokeRect(20, 20, 472, 676);
-ctx.fillStyle = '#ffae42';
-ctx.font = 'bold 34px sans-serif';
-ctx.textAlign = 'center';
-ctx.fillText('ANIMAL SOUL', 256, 130);
-ctx.fillStyle = '#ffffff';
-ctx.font = 'bold 28px monospace';
-ctx.fillText(cardId, 256, 320);
-ctx.fillStyle = '#b9b2cf';
-ctx.font = '22px sans-serif';
-ctx.fillText('EPIC SOUL • LEVEL 1', 256, 380);
-
-const backTex = new THREE.CanvasTexture(backCanvas);
-backTex.colorSpace = THREE.SRGBColorSpace;
-const backPlane = new THREE.Mesh(
-  new THREE.PlaneGeometry(2.2, 3.08),
-  new THREE.MeshStandardMaterial({ map: backTex, roughness: 0.5 })
-);
-backPlane.rotation.y = Math.PI;
-backPlane.position.z = -0.065;
-cardGroup.add(backPlane);
-
-let isDragging = false;
-let prevX = 0;
-let prevY = 0;
-let targetRotY = 0;
-let targetRotX = 0;
-
-canvas.addEventListener('pointerdown', (e) => {
-  isDragging = true;
-  prevX = e.clientX;
-  prevY = e.clientY;
-});
-
-window.addEventListener('pointerup', () => {
-  isDragging = false;
-});
-
-window.addEventListener('pointermove', (e) => {
-  if (!isDragging) return;
-  const dx = e.clientX - prevX;
-  const dy = e.clientY - prevY;
-  prevX = e.clientX;
-  prevY = e.clientY;
-  targetRotY += dx * 0.01;
-  targetRotX = Math.max(-0.6, Math.min(0.6, targetRotX + dy * 0.008));
-});
-
-document.getElementById('flip-btn').addEventListener('click', () => {
-  targetRotY += Math.PI;
-});
-
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-});
-
-function animate() {
-  requestAnimationFrame(animate);
-  if (!isDragging) {
-    targetRotY += 0.003;
-  }
-  cardGroup.rotation.y += (targetRotY - cardGroup.rotation.y) * 0.1;
-  cardGroup.rotation.x += (targetRotX - cardGroup.rotation.x) * 0.1;
-  renderer.render(scene, camera);
 }
-animate();
+
+function saveLocalPlayerEntry() {
+  if (!playerNick) return;
+  const list = loadLocalLeaderboard();
+  const existingIdx = list.findIndex((item) => String(item.tg_id) === tgId);
+  const entry = {
+    tg_id: tgId,
+    nickname: playerNick,
+    username: tgUsername,
+    record,
+    wins,
+    losses,
+  };
+
+  if (existingIdx >= 0) {
+    list[existingIdx] = entry;
+  } else {
+    list.push(entry);
+  }
+  localStorage.setItem(LB_LOCAL_KEY, JSON.stringify(list));
+}
+
+function renderLeaderboard(items, isGlobal = false) {
+  if (!leaderboardList) return;
+  const sorted = [...items].sort((a, b) => {
+    if ((b.record || 0) !== (a.record || 0)) return (b.record || 0) - (a.record || 0);
+    return (b.wins || 0) - (a.wins || 0);
+  });
+
+  if (!sorted.length) {
+    leaderboardList.innerHTML =
+      '<div class="leaderboard-empty">Поки немає гравців у рейтингу. Задай нік та зіграй раунд!</div>';
+    return;
+  }
+
+  const badgeHtml = isGlobal
+    ? ""
+    : '<div class="leaderboard-empty">Локальний режим (вкажіть VITE_API_URL для спільного рейтингу всіх гравців)</div>';
+
+  leaderboardList.innerHTML =
+    sorted
+      .map((p, idx) => {
+        const isMe = String(p.tg_id) === tgId;
+        const safeNick = String(p.nickname || "Гравець").replace(/</g, "&lt;");
+        return `
+          <div class="leaderboard-row ${isMe ? "is-me" : ""}">
+            <div class="leaderboard-left">
+              <span class="leaderboard-rank">#${idx + 1}</span>
+              <span class="leaderboard-nick">${safeNick}</span>
+            </div>
+            <span class="leaderboard-stats">Рекорд: <b>${p.record || 0}</b> • В/П: ${p.wins || 0}/${p.losses || 0}</span>
+          </div>
+        `;
+      })
+      .join("") + badgeHtml;
+}
+
+async function pushPlayerStats() {
+  saveLocalPlayerEntry();
+  if (!API_BASE_URL || !playerNick) return;
+
+  try {
+    await fetch(`${API_BASE_URL}/api/player/stats`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        tg_id: tgId,
+        nickname: playerNick,
+        username: tgUsername,
+        record,
+        wins,
+        losses,
+      }),
+    });
+  } catch {
+    // Локальна копія вже збережена
+  }
+}
+
+async function refreshLeaderboard() {
+  if (!API_BASE_URL) {
+    renderLeaderboard(loadLocalLeaderboard(), false);
+    return;
+  }
+
+  try {
+    const params = new URLSearchParams();
+    if (tgId !== "guest_local") params.set("tg_id", tgId);
+    params.set("period", ratingPeriod);
+
+    const res = await fetch(`${API_BASE_URL}/api/leaderboard?${params.toString()}`);
+    if (!res.ok) throw new Error("Network response was not ok");
+    const data = await res.json();
+    if (Array.isArray(data.players)) {
+      if (data.me?.nickname) {
+        playerNick = String(data.me.nickname).trim();
+        localStorage.setItem(getNickStorageKey(), playerNick);
+        syncProfileUi();
+      }
+      renderLeaderboard(data.players, true);
+      return;
+    }
+  } catch {
+    // Fallback на локальний список
+  }
+  renderLeaderboard(loadLocalLeaderboard(), false);
+}
+
+periodBtns.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    periodBtns.forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    ratingPeriod = btn.dataset.period || "all";
+    refreshLeaderboard();
+  });
+});
+
+saveNickBtn?.addEventListener("click", async () => {
+  if (playerNick) return;
+  const rawNick = (nickInput?.value || "").trim().replace(/^@+/, "");
+  if (rawNick.length < 2) {
+    if (nickStatusNote) {
+      nickStatusNote.textContent = "Нік має містити мінімум 2 символи.";
+    }
+    return;
+  }
+
+  playerNick = rawNick;
+  localStorage.setItem(getNickStorageKey(), playerNick);
+  closeNickModal();
+  syncProfileUi();
+  await pushPlayerStats();
+  await refreshLeaderboard();
+});
+
+sendSupportBtn?.addEventListener("click", async () => {
+  const text = (supportMessageInput?.value || "").trim();
+  if (!text) {
+    if (supportFeedback) supportFeedback.textContent = "Напиши повідомлення перед відправкою.";
+    return;
+  }
+
+  if (!API_BASE_URL) {
+    if (supportFeedback) {
+      supportFeedback.textContent =
+        "Не налаштовано VITE_API_URL. Також можна написати /support у боті.";
+    }
+    return;
+  }
+
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/support`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        tg_id: tgId,
+        nickname: playerNick || "",
+        username: tgUsername,
+        message: text,
+      }),
+    });
+    if (!res.ok) throw new Error("Failed");
+  } catch {
+    if (supportFeedback) {
+      supportFeedback.textContent = "Не вдалося надіслати на сервер, спробуй ще раз.";
+    }
+    return;
+  }
+
+  if (supportMessageInput) supportMessageInput.value = "";
+  if (supportFeedback) {
+    supportFeedback.textContent = "Надіслано адміну! Відповідь прийде тобі в Telegram.";
+  }
+});
+
+refreshRatingBtn?.addEventListener("click", refreshLeaderboard);
+
+goEnterNickBtn?.addEventListener("click", () => {
+  closeNickModal();
+  switchTab("rating");
+  setTimeout(() => {
+    nickInput?.focus();
+    nickInput?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, 60);
+});
+
+closeNickModalBtn?.addEventListener("click", closeNickModal);
+
+nickModal?.addEventListener("click", (event) => {
+  if (event.target === nickModal) {
+    closeNickModal();
+  }
+});
+
+function switchTab(tab) {
+  const validTab = tab === "zirka" ? "zirka" : tab === "rating" ? "rating" : "croco";
+  navItems.forEach((item) => {
+    item.classList.toggle("active", item.dataset.tab === validTab);
+  });
+  panelCroco?.classList.toggle("active", validTab === "croco");
+  panelRating?.classList.toggle("active", validTab === "rating");
+  panelZirka?.classList.toggle("active", validTab === "zirka");
+
+  if (validTab === "rating") {
+    refreshLeaderboard();
+  }
+}
+
+soundToggleBtn?.addEventListener("click", () => {
+  soundEnabled = !soundEnabled;
+  localStorage.setItem(SOUND_KEY, soundEnabled ? "1" : "0");
+  syncSoundButton();
+  if (soundEnabled) {
+    playSound("safe");
+  }
+});
+
+navItems.forEach((item) => {
+  item.addEventListener("click", () => switchTab(item.dataset.tab));
+});
+
+copyZirkaBtn?.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(ZIRKA_URL);
+    const prev = copyZirkaBtn.textContent;
+    copyZirkaBtn.textContent = "Скопійовано!";
+    setTimeout(() => {
+      copyZirkaBtn.textContent = prev;
+    }, 1400);
+  } catch {
+    copyZirkaBtn.textContent = ZIRKA_URL;
+  }
+});
+
+modeBtns.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    modeBtns.forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    totalTeeth = Number(btn.dataset.count);
+    resetRound();
+  });
+});
+
+let lastTouchEnd = 0;
+document.addEventListener(
+  "touchend",
+  (event) => {
+    const now = Date.now();
+    if (now - lastTouchEnd <= 300) {
+      event.preventDefault();
+    }
+    lastTouchEnd = now;
+  },
+  { passive: false }
+);
+
+document.addEventListener("dblclick", (event) => {
+  event.preventDefault();
+});
+
+newRoundBtn?.addEventListener("click", resetRound);
+
+syncSoundButton();
+syncProfileUi();
+resetRound();
+refreshLeaderboard();
+openNickModalIfMissing();
