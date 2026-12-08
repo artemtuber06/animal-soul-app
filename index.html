@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>ANIMAL SOUL — Крокогейм, Рейтинг та Зірка</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
@@ -28,7 +28,7 @@
         <p class="hint">Тисни прямо на зуби — <span class="hint-accent">не зачепи пастку</span>!</p>
 
         <div class="mode-bar">
-          <span class="mode-label">Зубів у раунді:</span>
+          <span class="mode-label">Зубів:</span>
           <div class="mode-btns" id="modeBtns">
             <button type="button" class="mode-btn active" data-count="10">10</button>
             <button type="button" class="mode-btn" data-count="12">12</button>
@@ -45,18 +45,16 @@
             <span class="stat-val" id="scoreVal">0</span>
           </div>
           <div class="stat-box">
-            <span class="stat-label">Безпечних лишилось</span>
+            <span class="stat-label">Лишилось</span>
             <span class="stat-val" id="leftVal">9</span>
           </div>
-        </div>
 
-        <div class="stats-row">
           <div class="stat-box">
-            <span class="stat-label">Виграшів</span>
+            <span class="stat-label">Виграші</span>
             <span class="stat-val" id="winsVal">0</span>
           </div>
           <div class="stat-box">
-            <span class="stat-label">Програшів</span>
+            <span class="stat-label">Програші</span>
             <span class="stat-val" id="lossesVal">0</span>
           </div>
         </div>
@@ -72,6 +70,7 @@
 
           <div class="status-text" id="statusText">Натисни будь-який зуб у пащі!</div>
 
+          <div class="croco-stage" id="crocoStage">
           <div class="predator-head" id="predatorHead">
             <div class="upper-head">
               <div class="brow-eyes">
@@ -99,6 +98,7 @@
             </div>
 
             <div class="lower-chin"></div>
+          </div>
           </div>
         </div>
 
@@ -153,8 +153,8 @@
           <div class="leaderboard-empty">Завантаження рейтингу...</div>
         </div>
 
-        <div class="support-box">
-          <h3 class="support-title">Зворотний зв'язок / Зміна ніка через адміна</h3>
+        <details class="support-box">
+          <summary class="support-title">Зворотний зв'язок / зміна ніка</summary>
           <p class="support-desc">
             Потрібно змінити нік або є питання? Напиши в службу підтримки — запит надійде адміну в бот, а відповідь прийде тобі в Telegram.
           </p>
@@ -169,7 +169,7 @@
             <button type="button" class="btn-support-send" id="sendSupportBtn">Надіслати адміну</button>
             <span class="support-feedback" id="supportFeedback"></span>
           </div>
-        </div>
+        </details>
       </div>
     </section>
     <section class="tab-panel" id="panelZirka">
