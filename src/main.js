@@ -591,3 +591,54 @@ syncProfileUi();
 resetRound();
 refreshLeaderboard();
 openNickModalIfMissing();
+// ================================================================
+// ПОВНИЙ ЕКРАН: відступ під годинник і кнопки Telegram + лого вгорі
+// ================================================================
+const screenStyle = document.createElement("style");
+screenStyle.textContent = `
+  .top-brand { display: none !important; }
+  .app {
+    padding-top: calc(6px + var(--top-safe, 0px) + var(--top-bar, 0px)) !important;
+    padding-bottom: calc(6px + var(--bottom-safe, 0px)) !important;
+  }
+  .app::before {
+    content: "ANIMAL SOUL";
+    position: fixed;
+    top: var(--top-safe, 0px);
+    height: var(--top-bar, 0px);
+    left: 50%;
+    transform: translateX(-50%);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    font-size: 1.15rem;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    background: linear-gradient(180deg, #ffd27a, #ff8a1c 55%, #ff4d0a);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    pointer-events: none;
+  }
+`;
+document.head.appendChild(screenStyle);
+
+function syncSafeArea() {
+  let top = tg?.safeAreaInset?.top || 0;
+  let bar = tg?.contentSafeAreaInset?.top || 0;
+  // деякі телефони повідомляють 0 навіть у повному екрані, тоді беремо запас
+  if (tg?.isFullscreen) {
+    top = top || 36;
+    bar = bar || 48;
+  }
+  const root = document.documentElement.style;
+  root.setProperty("--top-safe", `${top}px`);
+  root.setProperty("--top-bar", `${bar}px`);
+  root.setProperty("--bottom-safe", `${tg?.safeAreaInset?.bottom || 0}px`);
+}
+
+["safeAreaChanged", "contentSafeAreaChanged", "fullscreenChanged", "viewportChanged"].forEach(
+  (name) => tg?.onEvent?.(name, syncSafeArea)
+);
+syncSafeArea();
