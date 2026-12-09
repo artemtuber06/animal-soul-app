@@ -1,0 +1,454 @@
+{
+  "botUsername": "animal_soul_bot",
+  "appShortName": "soul",
+  "sets": [
+    {
+      "id": "crocodiles",
+      "code": "CRO",
+      "title": "Crocodile Set",
+      "subtitle": "12 карток • Стихія: Fire • 3D Ready",
+      "cards": [
+        {
+          "id": "AS-CRO-001-8669",
+          "num": "#001",
+          "name": "Fire Crocodile #001",
+          "rarity": "Common",
+          "element": "Fire",
+          "owner": "Artem",
+          "stars": 1,
+          "maxStars": 5,
+          "description": "Автозгенерована картка #001 набору Crocodile Set.",
+          "image": "",
+          "model3d": "",
+          "stats": {
+            "power": 65,
+            "speed": 59,
+            "defense": 62
+          }
+        },
+        {
+          "id": "AS-CRO-002-9654",
+          "num": "#002",
+          "name": "Fire Crocodile #002",
+          "rarity": "Common",
+          "element": "Fire",
+          "owner": "Artem",
+          "stars": 1,
+          "maxStars": 5,
+          "description": "Автозгенерована картка #002 набору Crocodile Set.",
+          "image": "",
+          "model3d": "",
+          "stats": {
+            "power": 70,
+            "speed": 63,
+            "defense": 66
+          }
+        },
+        {
+          "id": "AS-CRO-003-3985",
+          "num": "#003",
+          "name": "Fire Crocodile #003",
+          "rarity": "Common",
+          "element": "Fire",
+          "owner": "Artem",
+          "stars": 1,
+          "maxStars": 5,
+          "description": "Автозгенерована картка #003 набору Crocodile Set.",
+          "image": "",
+          "model3d": "",
+          "stats": {
+            "power": 75,
+            "speed": 67,
+            "defense": 70
+          }
+        },
+        {
+          "id": "AS-CRO-004-5713",
+          "num": "#004",
+          "name": "Fire Crocodile #004",
+          "rarity": "Rare",
+          "element": "Fire",
+          "owner": "Artem",
+          "stars": 1,
+          "maxStars": 5,
+          "description": "Автозгенерована картка #004 набору Crocodile Set.",
+          "image": "",
+          "model3d": "",
+          "stats": {
+            "power": 80,
+            "speed": 71,
+            "defense": 74
+          }
+        },
+        {
+          "id": "AS-CRO-005-4961",
+          "num": "#005",
+          "name": "Fire Crocodile #005",
+          "rarity": "Rare",
+          "element": "Fire",
+          "owner": "Artem",
+          "stars": 1,
+          "maxStars": 5,
+          "description": "Автозгенерована картка #005 набору Crocodile Set.",
+          "image": "",
+          "model3d": "",
+          "stats": {
+            "power": 85,
+            "speed": 75,
+            "defense": 78
+          }
+        },
+        {
+          "id": "AS-CRO-006-6834",
+          "num": "#006",
+          "name": "Fire Crocodile #006",
+          "rarity": "Rare",
+          "element": "Fire",
+          "owner": "Artem",
+          "stars": 1,
+          "maxStars": 5,
+          "description": "Автозгенерована картка #006 набору Crocodile Set.",
+          "image": "",
+          "model3d": "",
+          "stats": {
+            "power": 90,
+            "speed": 79,
+            "defense": 82
+          }
+        },
+        {
+          "id": "AS-CRO-007-7648",
+          "num": "#007",
+          "name": "Fire Crocodile #007",
+          "rarity": "Epic",
+          "element": "Fire",
+          "owner": "Artem",
+          "stars": 1,
+          "maxStars": 5,
+          "description": "Автозгенерована картка #007 набору Crocodile Set.",
+          "image": "",
+          "model3d": "",
+          "stats": {
+            "power": 95,
+            "speed": 83,
+            "defense": 86
+          }
+        },
+        {
+          "id": "AS-CRO-008-9821",
+          "num": "#008",
+          "name": "Fire Crocodile #008",
+          "rarity": "Epic",
+          "element": "Fire",
+          "owner": "Artem",
+          "stars": 1,
+          "maxStars": 5,
+          "description": "Автозгенерована картка #008 набору Crocodile Set.",
+          "image": "",
+          "model3d": "",
+          "stats": {
+            "power": 100,
+            "speed": 87,
+            "defense": 90
+          }
+        },
+        {
+          "id": "AS-CRO-009-7059",
+          "num": "#009",
+          "name": "Fire Crocodile #009",
+          "rarity": "Epic",
+          "element": "Fire",
+          "owner": "Artem",
+          "stars": 1,
+          "maxStars": 5,
+          "description": "Автозгенерована картка #009 набору Crocodile Set.",
+          "image": "",
+          "model3d": "",
+          "stats": {
+            "power": 105,
+            "speed": 91,
+            "defense": 94
+          }
+        },
+        {
+          "id": "AS-CRO-010-1875",
+          "num": "#010",
+          "name": "Fire Crocodile #010",
+          "rarity": "Legendary",
+          "element": "Fire",
+          "owner": "Artem",
+          "stars": 1,
+          "maxStars": 5,
+          "description": "Автозгенерована картка #010 набору Crocodile Set.",
+          "image": "",
+          "model3d": "",
+          "stats": {
+            "power": 110,
+            "speed": 95,
+            "defense": 98
+          }
+        },
+        {
+          "id": "AS-CRO-011-4217",
+          "num": "#011",
+          "name": "Fire Crocodile #011",
+          "rarity": "Legendary",
+          "element": "Fire",
+          "owner": "Artem",
+          "stars": 1,
+          "maxStars": 5,
+          "description": "Автозгенерована картка #011 набору Crocodile Set.",
+          "image": "",
+          "model3d": "",
+          "stats": {
+            "power": 115,
+            "speed": 99,
+            "defense": 102
+          }
+        },
+        {
+          "id": "AS-CRO-012-7125",
+          "num": "#012",
+          "name": "Fire Crocodile #012",
+          "rarity": "Legendary",
+          "element": "Fire",
+          "owner": "Artem",
+          "stars": 1,
+          "maxStars": 5,
+          "description": "Автозгенерована картка #012 набору Crocodile Set.",
+          "image": "",
+          "model3d": "",
+          "stats": {
+            "power": 120,
+            "speed": 103,
+            "defense": 106
+          }
+        }
+      ]
+    },
+    {
+      "id": "<set_id>",
+      "code": "<CODE>",
+      "title": "<Назва",
+      "subtitle": "12 карток • Стихія: набору> • 3D Ready",
+      "cards": [
+        {
+          "id": "AS-CODE-001-5841",
+          "num": "#001",
+          "name": "набору> <Назва #001",
+          "rarity": "Common",
+          "element": "набору>",
+          "owner": "Artem",
+          "stars": 1,
+          "maxStars": 5,
+          "description": "Автозгенерована картка #001 набору <Назва.",
+          "image": "",
+          "model3d": "",
+          "stats": {
+            "power": 65,
+            "speed": 59,
+            "defense": 62
+          }
+        },
+        {
+          "id": "AS-CODE-002-7160",
+          "num": "#002",
+          "name": "набору> <Назва #002",
+          "rarity": "Common",
+          "element": "набору>",
+          "owner": "Artem",
+          "stars": 1,
+          "maxStars": 5,
+          "description": "Автозгенерована картка #002 набору <Назва.",
+          "image": "",
+          "model3d": "",
+          "stats": {
+            "power": 70,
+            "speed": 63,
+            "defense": 66
+          }
+        },
+        {
+          "id": "AS-CODE-003-5257",
+          "num": "#003",
+          "name": "набору> <Назва #003",
+          "rarity": "Common",
+          "element": "набору>",
+          "owner": "Artem",
+          "stars": 1,
+          "maxStars": 5,
+          "description": "Автозгенерована картка #003 набору <Назва.",
+          "image": "",
+          "model3d": "",
+          "stats": {
+            "power": 75,
+            "speed": 67,
+            "defense": 70
+          }
+        },
+        {
+          "id": "AS-CODE-004-1134",
+          "num": "#004",
+          "name": "набору> <Назва #004",
+          "rarity": "Rare",
+          "element": "набору>",
+          "owner": "Artem",
+          "stars": 1,
+          "maxStars": 5,
+          "description": "Автозгенерована картка #004 набору <Назва.",
+          "image": "",
+          "model3d": "",
+          "stats": {
+            "power": 80,
+            "speed": 71,
+            "defense": 74
+          }
+        },
+        {
+          "id": "AS-CODE-005-2846",
+          "num": "#005",
+          "name": "набору> <Назва #005",
+          "rarity": "Rare",
+          "element": "набору>",
+          "owner": "Artem",
+          "stars": 1,
+          "maxStars": 5,
+          "description": "Автозгенерована картка #005 набору <Назва.",
+          "image": "",
+          "model3d": "",
+          "stats": {
+            "power": 85,
+            "speed": 75,
+            "defense": 78
+          }
+        },
+        {
+          "id": "AS-CODE-006-6605",
+          "num": "#006",
+          "name": "набору> <Назва #006",
+          "rarity": "Rare",
+          "element": "набору>",
+          "owner": "Artem",
+          "stars": 1,
+          "maxStars": 5,
+          "description": "Автозгенерована картка #006 набору <Назва.",
+          "image": "",
+          "model3d": "",
+          "stats": {
+            "power": 90,
+            "speed": 79,
+            "defense": 82
+          }
+        },
+        {
+          "id": "AS-CODE-007-7814",
+          "num": "#007",
+          "name": "набору> <Назва #007",
+          "rarity": "Epic",
+          "element": "набору>",
+          "owner": "Artem",
+          "stars": 1,
+          "maxStars": 5,
+          "description": "Автозгенерована картка #007 набору <Назва.",
+          "image": "",
+          "model3d": "",
+          "stats": {
+            "power": 95,
+            "speed": 83,
+            "defense": 86
+          }
+        },
+        {
+          "id": "AS-CODE-008-7861",
+          "num": "#008",
+          "name": "набору> <Назва #008",
+          "rarity": "Epic",
+          "element": "набору>",
+          "owner": "Artem",
+          "stars": 1,
+          "maxStars": 5,
+          "description": "Автозгенерована картка #008 набору <Назва.",
+          "image": "",
+          "model3d": "",
+          "stats": {
+            "power": 100,
+            "speed": 87,
+            "defense": 90
+          }
+        },
+        {
+          "id": "AS-CODE-009-4642",
+          "num": "#009",
+          "name": "набору> <Назва #009",
+          "rarity": "Epic",
+          "element": "набору>",
+          "owner": "Artem",
+          "stars": 1,
+          "maxStars": 5,
+          "description": "Автозгенерована картка #009 набору <Назва.",
+          "image": "",
+          "model3d": "",
+          "stats": {
+            "power": 105,
+            "speed": 91,
+            "defense": 94
+          }
+        },
+        {
+          "id": "AS-CODE-010-8856",
+          "num": "#010",
+          "name": "набору> <Назва #010",
+          "rarity": "Legendary",
+          "element": "набору>",
+          "owner": "Artem",
+          "stars": 1,
+          "maxStars": 5,
+          "description": "Автозгенерована картка #010 набору <Назва.",
+          "image": "",
+          "model3d": "",
+          "stats": {
+            "power": 110,
+            "speed": 95,
+            "defense": 98
+          }
+        },
+        {
+          "id": "AS-CODE-011-1067",
+          "num": "#011",
+          "name": "набору> <Назва #011",
+          "rarity": "Legendary",
+          "element": "набору>",
+          "owner": "Artem",
+          "stars": 1,
+          "maxStars": 5,
+          "description": "Автозгенерована картка #011 набору <Назва.",
+          "image": "",
+          "model3d": "",
+          "stats": {
+            "power": 115,
+            "speed": 99,
+            "defense": 102
+          }
+        },
+        {
+          "id": "AS-CODE-012-7456",
+          "num": "#012",
+          "name": "набору> <Назва #012",
+          "rarity": "Legendary",
+          "element": "набору>",
+          "owner": "Artem",
+          "stars": 1,
+          "maxStars": 5,
+          "description": "Автозгенерована картка #012 набору <Назва.",
+          "image": "",
+          "model3d": "",
+          "stats": {
+            "power": 120,
+            "speed": 103,
+            "defense": 106
+          }
+        }
+      ]
+    }
+  ]
+}
