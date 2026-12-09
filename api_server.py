@@ -1,4 +1,6 @@
+import asyncio
 import json
+from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 import os
 from pathlib import Path
@@ -31,7 +33,30 @@ SUPPORT_FILE = BASE_DIR / "support_tickets.json"
 
 print("Сховище рейтингу:", "Supabase" if USE_SUPABASE else "ЛОКАЛЬНИЙ ФАЙЛ (дані можуть зникати!)")
 
-app = FastAPI()
+async def run_bot() -> None:
+    """Бот працює в тому ж процесі, що й сервер. Після збою пробує знову."""
+    import bot as telegram_bot
+
+    while True:
+        try:
+            await telegram_bot.main(handle_signals=False)
+            return
+        except Exception as exc:
+            print("Бот зупинився з помилкою:", type(exc).__name__, "- повтор через 30 с")
+            await asyncio.sleep(30)
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    # RUN_BOT=1 задається тільки на Render, щоб не запустити другу копію з комп'ютера
+    task = asyncio.create_task(run_bot()) if os.getenv("RUN_BOT") == "1" else None
+    print("Бот:", "увімкнено" if task else "вимкнено")
+    yield
+    if task:
+        task.cancel()
+
+
+app = FastAPI(lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -142,6 +167,17 @@ def sb_insert_ticket(ticket_row: dict[str, Any]) -> dict[str, Any]:
         res.raise_for_status()
         rows = res.json()
         return rows[0] if rows else ticket_row
+
+
+@app.api_route("/health", methods=["GET", "HEAD"])
+def health() -> dict[str, bool]:
+    # сюди «стукає» UptimeRobot; запит до бази не дає Supabase стати на паузу
+    if USE_SUPABASE:
+        with httpx.Client(timeout=10) as client:
+            client.get(
+                f"{SUPABASE_URL}/rest/v1/players?select=tg_id&limit=1", headers=sb_headers()
+            ).raise_for_status()
+    return {"ok": True}
 
 
 @app.get("/api/leaderboard")
