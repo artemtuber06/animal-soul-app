@@ -1,4 +1,4 @@
-﻿import "./style.css";
+import "./style.css";
 
 const RECORD_KEY = "crocogame_predator_record_v3";
 const SOUND_KEY = "crocogame_sound_enabled_v1";
@@ -16,6 +16,10 @@ if (tg) {
   tg.expand();
   // щоб свайп пальцем не тягнув і не закривав застосунок на iPhone
   if (tg.isVersionAtLeast?.("7.7")) tg.disableVerticalSwipes();
+  // на телефоні відкриваємо на весь екран, без верхньої смуги Telegram
+  if (tg.isVersionAtLeast?.("8.0") && ["ios", "android"].includes(tg.platform)) {
+    tg.requestFullscreen();
+  }
 }
 
 const tgUser = tg?.initDataUnsafe?.user || null;
